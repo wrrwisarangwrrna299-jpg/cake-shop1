@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ป่านขายขนมเค้ก | Bangkok Artisan Patisserie</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Charm:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ink: #20181a;
+            --muted: #7b6a70;
+            --berry: #9f3f5b;
+            --pink-deep: #ad4f69;
+            --rose: #efadb9;
+            --pink-soft: #fdf1f3;
+            --paper: #fffdfd;
+            --line: rgba(159, 63, 91, 0.11);
+            --mx: 50%;
+            --my: 20%;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            color: var(--ink);
+            background: 
+                radial-gradient(circle 280px at var(--mx) var(--my), rgba(255,255,255,.82), transparent 72%),
+                linear-gradient(90deg, rgba(169,79,104,.025) 1px, transparent 1px),
+                linear-gradient(rgba(169,79,104,.025) 1px, transparent 1px),
+                #fffdfd;
+            background-size: 64px 64px;
+            font-family: "DM Sans", "Noto Sans Thai", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            pointer-events: none;
+            opacity: .022;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        body:has(.cart-drawer.active), body:has(.admin-panel.active) {
+            overflow: hidden;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button, input, textarea, select { font: inherit; }
+        button { cursor: pointer; }
+        img { width: 100%; display: block; }
+
+        .page-progress {
+            position: fixed;
+            z-index: 1150;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            transform-origin: left;
+            transform: scaleX(0);
+            background: linear-gradient(90deg, #f1a9ba, #9f3f5b);
+            box-shadow: 0 0 14px rgba(159,63,91,.38);
+        }
+
+        .ambient-canvas {
+            position: fixed;
+            z-index: 3;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .preloader {
+            position: fixed; inset: 0; z-index: 1100;
+            display: grid; place-items: center;
+            background: linear-gradient(135deg, #fff 20%, #fcebef);
+            transition: opacity .8s ease, visibility .8s ease;
+        }
+        .preloader.hide { opacity: 0; visibility: hidden; }
+        .preloader-content { text-align: center; }
+        .preloader-logo {
+            font-family: "Bodoni Moda", serif;
+            font-size: 40px; letter-spacing: .12em;
+            font-weight: 500;
+        }
+        .preloader-line {
+            width: 140px; height: 2px; margin: 16px auto 0;
+            border-radius: 99px;
+            background: linear-gradient(90deg, transparent, var(--pink-deep), transparent);
+            animation: loading 1s ease-in-out infinite;
+        }
+        @keyframes loading { 50% { transform: scaleX(.35); } }
+
+        .cursor-dot, .cursor-outline {
+            position: fixed; left: -100px; top: -100px; z-index: 1000;
+            border-radius: 50%; pointer-events: none;
+        }
+        .cursor-dot { width: 5px; height: 5px; background: var(--pink-deep); }
+        .cursor-outline {
+            width: 32px; height: 32px; margin: -13.5px 0 0 -13.5px;
+            border: 1px solid rgba(202,113,136,.45);
+            transition: width .2s, height .2s, margin .2s, background .2s;
+        }
+        .cursor-outline.hovering {
+            width: 48px; height: 48px; margin: -21.5px 0 0 -21.5px;
+            background: rgba(233,156,172,.10);
+        }
+
+        .navbar {
+            position: fixed; z-index: 30;
+            top: 14px; width: calc(100% - 36px); left: 18px;
+            background: rgba(255,255,255,.76);
+            border: 1px solid rgba(159,63,91,.09);
+            border-radius: 999px;
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 12px 36px rgba(94,54,68,.06);
+            transition: background .3s ease, box-shadow .3s ease;
+        }
+        .nav-container {
+            max-width: 1320px; height: 64px; margin: auto; padding: 0 24px 0 28px;
+            display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+        }
+        .brand-logo {
+            font-family: "Bodoni Moda", serif;
+            font-size: 24px; letter-spacing: .09em; font-weight: 500;
+        }
+        .nav-links {
+            display: flex; gap: 34px;
+            font-family: "Bodoni Moda", "Noto Serif Thai", serif; font-size: 15px;
+        }
+        .nav-links a { position: relative; }
+        .nav-links a::after {
+            content: ""; position: absolute; left: 50%; right: 50%; bottom: -8px;
+            height: 1px; background: var(--pink-deep); transition: .25s ease;
+        }
+        .nav-links a:hover::after, .nav-links a.active::after { left: 0; right: 0; }
+        .nav-actions { justify-self: end; display: flex; align-items: center; gap: 8px; }
+        .admin-trigger {
+            height: 40px; padding: 0 12px;
+            display: flex; align-items: center; gap: 8px;
+            border: 1px solid transparent; border-radius: 999px;
+            background: transparent; color: var(--muted);
+            font-size: 11px; transition: .25s ease;
+        }
+        .admin-trigger:hover {
+            border-color: rgba(159,63,91,.10);
+            background: var(--pink-soft);
+        }
+        .admin-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--pink-deep); box-shadow: 0 0 0 5px var(--pink-soft);
+        }
+        .cart-btn {
+            height: 40px; display: flex; align-items: center; gap: 9px;
+            border: 1px solid var(--line); border-radius: 999px;
+            padding: 0 8px 0 15px; background: rgba(255,255,255,.82); color: var(--ink);
+        }
+        .cart-count {
+            width: 26px; height: 26px; display: grid; place-items: center;
+            border-radius: 50%; background: var(--pink-soft); color: var(--pink-deep);
+            font-size: 11px; font-weight: 600;
+        }
+
+        .hero {
+            min-height: 730px; position: relative; overflow: hidden;
+            padding-top: 46px;
+            background:
+                radial-gradient(circle at 8% 76%, rgba(218, 168, 178, .34), transparent 21%),
+                radial-gradient(circle at 73% 12%, rgba(244, 213, 218, .72), transparent 20%),
+                linear-gradient(135deg, #fffdfb 0%, #fbf6f2 56%, #f7ebe7 100%);
+        }
+        .hero::before {
+            content: ""; position: absolute; width: 760px; height: 760px;
+            left: -590px; bottom: -510px; border: 1px solid rgba(159,63,91,.10);
+            border-radius: 50%; box-shadow: inset 0 0 120px rgba(239,173,185,.07);
+        }
+        .hero-orb { position: absolute; z-index: 1; border-radius: 50%; pointer-events: none; }
+        .hero-orb-one {
+            width: 88px; height: 88px; right: 45%; top: 112px;
+            background: linear-gradient(135deg, rgba(255,255,255,.7), rgba(233,156,172,.22));
+            box-shadow: 0 18px 40px rgba(202,113,136,.10);
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+        .hero-orb-two {
+            width: 38px; height: 38px; right: 7%; bottom: 62px;
+            border: 1px solid rgba(202,113,136,.28);
+            animation: orbFloat 6s ease-in-out -2s infinite reverse;
+        }
+        @keyframes orbFloat { 50% { transform: translate3d(10px,-16px,0) rotate(8deg); } }
+        
+        .hero-container {
+            max-width: 1320px; min-height: 730px; margin: auto;
+            padding: 82px 24px 0;
+            display: grid; grid-template-columns: 44% 56%; align-items: center;
+            position: relative; z-index: 2;
+        }
+        .hero-text { padding: 30px 24px 30px 0; }
+        .subtitle {
+            margin: 0 0 18px; color: var(--berry);
+            font-family: "DM Sans", sans-serif; font-size: 12px;
+            letter-spacing: .22em; display: flex; align-items: center; font-weight: 600;
+        }
+        .subtitle::before {
+            content:""; display:inline-block; width:44px; height:2px;
+            margin:0 14px 0 0; background:var(--rose);
+        }
+        .title {
+            margin: 0;
+            font-family: "Noto Serif Thai", "Bodoni Moda", serif;
+            font-size: clamp(50px, 5.25vw, 78px);
+            font-weight: 600;
+            line-height: 1.04; letter-spacing: -.055em;
+        }
+        .line-wrap { display:block; overflow:hidden; }
+        .reveal-line {
+            display:block; transform:translateY(105%);
+            transition:transform 1s cubic-bezier(.16,.75,.25,1);
+        }
+        .reveal-line.active { transform:translateY(0); }
+        .italic-en {
+            margin-top:8px; color:var(--berry);
+            font-family: "Bodoni Moda", "Noto Serif Thai", serif;
+            font-size:.76em; font-style:italic; font-weight:400; letter-spacing: -.035em;
+        }
+        .description {
+            max-width:490px; margin:26px 0 0; color:#685a60;
+            font-family: "Noto Sans Thai", "DM Sans", sans-serif;
+            font-size:14px; font-weight:300; line-height:2;
+        }
+        .reveal-fade {
+            opacity:0; transform:translateY(18px);
+            transition:opacity .8s ease .55s, transform .8s ease .55s;
+        }
+        .reveal-fade.active { opacity:1; transform:translateY(0); }
+        
+        .hero-actions { margin-top:34px; display: flex; align-items: center; gap: 20px; }
+        .btn-primary {
+            min-width:198px; height:56px; display:inline-flex;
+            align-items:center; justify-content:center; position:relative;
+            overflow:hidden; border:0; border-radius:999px;
+            background:var(--ink); color:#fff;
+            font-size:13px; box-shadow:0 14px 30px rgba(32,24,26,.12);
+            transition:color .35s, transform .2s, box-shadow .35s;
+        }
+        .btn-primary::before {
+            content:""; position:absolute; inset:0;
+            background:linear-gradient(135deg,#a64360,#cc7188);
+            transform:translateY(101%);
+            transition:transform .35s cubic-bezier(.16,.75,.25,1);
+        }
+        .btn-primary span { position:relative; z-index:1; }
+        .btn-primary:hover {
+            color:white; box-shadow:0 14px 34px rgba(202,113,136,.18);
+        }
+        .btn-primary:hover::before { transform:translateY(0); }
+
+        .hero-more {
+            text-decoration: none; color: var(--ink); font-weight: 500; font-size: 14px;
+            display: inline-flex; align-items: center; gap: 8px; transition: color 0.2s;
+        }
+        .hero-more:hover { color: var(--berry); }
+        .hero-play { font-size: 12px; color: var(--berry); }
+
+        .hero-notes {
+            display: flex; gap: 26px; margin-top: 30px; color: #8a777d; font-size: 11px;
+        }
+        .hero-notes span { display: flex; flex-direction: column; gap: 3px; }
+        .hero-notes span + span { padding-left: 26px; border-left: 1px solid rgba(159,63,91,.14); }
+        .hero-notes strong {
+            color: var(--berry); font-family: "Bodoni Moda", "Noto Serif Thai", serif; font-size: 15px;
+        }
+
+        .hero-visual { height:622px; padding: 18px 0 18px 20px; position: relative; }
+        .image-frame {
+            height:100%; position:relative; overflow:hidden;
+            border-radius:260px 260px 16px 16px;
+            background:#f6dfe3;
+            box-shadow: 0 34px 80px rgba(96, 58, 68, .16), 18px 18px 0 rgba(255,255,255,.44);
+            isolation:isolate;
+        }
+        .image-frame::before {
+            content:""; position:absolute; z-index:2; inset:12px;
+            border:1px solid rgba(255,255,255,.48); border-radius:248px 248px 12px 12px;
+            pointer-events:none;
+        }
+        .image-frame img {
+            height:100%; object-fit:cover; width: 100%;
+            transform:scale(1.02);
+            transition:transform 1.2s cubic-bezier(.16,.75,.25,1), filter .6s;
+        }
+        .image-frame:hover img { transform:scale(1.07); filter:saturate(1.06); }
+        .frame-index {
+            position:absolute; z-index:3; top:26px; right:32px;
+            color:white; font-family:"Bodoni Moda",serif;
+            font-size:12px; letter-spacing:.16em; text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .floating-badge {
+            position:absolute; z-index:4; right:24px; bottom:24px;
+            width:118px; height:118px;
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            border:1px solid rgba(159,63,91,.10); border-radius:50%;
+            background:rgba(255,255,255,.88); text-align:center;
+            box-shadow:0 16px 40px rgba(85,48,61,.14);
+            backdrop-filter:blur(12px); animation:badgeEnter 1s ease 1.15s both;
+        }
+        .floating-badge span {
+            color:var(--berry); font-family:"Bodoni Moda",serif; font-size:25px;
+        }
+        .floating-badge small { max-width:90px; color:var(--muted); font-size:8px; line-height:1.5; }
+        @keyframes badgeEnter {
+            from { opacity:0; transform:translateY(16px) scale(.82) }
+            to { opacity:1; transform:translateY(0) scale(1) }
+        }
+
+        .motion-marquee {
+            background: var(--ink); color: #fff; padding: 14px 0; overflow: hidden; white-space: nowrap;
+            font-family: "Bodoni Moda", serif; font-size: 12px; letter-spacing: 0.2em;
+        }
+        .marquee-track {
+            display: inline-block; animation: marquee 25s linear infinite;
+        }
+        .marquee-track span { margin-right: 24px; }
+        .marquee-track i {
+            display: inline-block; width: 6px; height: 6px; background: var(--rose); border-radius: 50%; margin-right: 24px; vertical-align: middle;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .collection {
+            position: relative;
+            padding: 112px 56px 140px;
+            background: #fff;
+            border-top: 1px solid rgba(159,63,91,.06);
+        }
+        .collection::before {
+            content: "THE SIGNATURE EDIT";
+            position: absolute;
+            top: 42px;
+            right: 5.5%;
+            color: rgba(159,63,91,.26);
+            font-family: "DM Sans", sans-serif;
+            font-size: 9px;
+            letter-spacing: .22em;
+        }
+        .section-header { max-width:1268px; margin:0 auto 36px; text-align:left; }
+        .section-tag {
+            color:var(--pink-deep); font-family:"Bodoni Moda", "Noto Serif Thai", serif;
+            font-size:12px; letter-spacing:.18em; font-weight: 500;
+        }
+        .section-title {
+            margin:8px 0 0;
+            font-family:"Bodoni Moda", "Noto Serif Thai", serif; font-size:54px; font-weight:400; color: var(--ink);
+        }
+
+        .menu-filters {
+            max-width: 1268px;
+            margin: -18px auto 38px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .menu-filter {
+            height: 38px;
+            padding: 0 16px;
+            border: 1px solid rgba(159,63,91,.12);
+            border-radius: 999px;
+            background: rgba(255,255,255,.78);
+            color: #806b71;
+            font-size: 11px;
+            font-family: "Noto Sans Thai", sans-serif;
+            transition: .25s ease;
+        }
+        .menu-filter:hover, .menu-filter.active {
+            border-color: var(--berry);
+            background: var(--berry);
+            color: #fff;
+            box-shadow: 0 10px 24px rgba(159,63,91,.14);
+        }
+
+        .cake-grid {
+            max-width:1268px; margin:auto;
+            display:grid; grid-template-columns:repeat(3,minmax(0, 1fr)); gap:22px;
+        }
+        .cake-card {
+            position: relative;
+            padding: 8px;
+            border: 1px solid rgba(159,63,91,.07);
+            border-radius: 14px;
+            background: rgba(255,255,255,.78);
+            transition: transform .35s cubic-bezier(.16,.75,.25,1), border-color .35s, box-shadow .35s;
+        }
+        .cake-card:hover {
+            border-color: rgba(159,63,91,.10);
+            box-shadow: 0 24px 60px rgba(113,65,80,.10);
+            transform: translateY(-4px);
+        }
+        .card-image-wrap {
+            position:relative; height:430px; overflow:hidden;
+            border-radius:14px 14px 86px 14px;
+            background:var(--pink-soft);
+        }
+        .card-image-wrap img {
+            height:100%; width: 100%; object-fit:cover;
+            transition:transform .7s cubic-bezier(.16,.75,.25,1);
+        }
+        .cake-card:hover .card-image-wrap img { transform:scale(1.045); }
+        .quick-add {
+            position:absolute; right:14px; bottom:14px; height:44px;
+            padding:0 18px; border:1px solid rgba(159,63,91,.08); border-radius:999px;
+            background:rgba(255,255,255,.94); color:var(--berry);
+            box-shadow:0 12px 30px rgba(88,48,58,.12);
+            opacity:0; transform:translateY(8px);
+            font-size: 12px; font-weight: 500;
+            transition:opacity .25s,transform .25s,background .25s, color .25s;
+        }
+        .quick-add:hover { background:var(--berry); color:white; }
+        .cake-card:hover .quick-add { opacity:1; transform:translateY(0); }
+        .card-info { padding:18px 10px 18px; }
+        .card-category {
+            display: inline-block; margin-bottom: 6px; color: #ab7180;
+            font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+        }
+        .card-meta { display:flex; align-items:baseline; justify-content:space-between; gap:16px; }
+        .card-meta h3 {
+            margin:0; font-family:"Bodoni Moda", "Noto Serif Thai",serif;
+            font-size:23px; font-weight:600;
+        }
+        .price { color:var(--berry); font-size:14px; font-weight: 600; }
+        .card-info p { max-width:390px; margin:9px 0 0; color:#806d74; font-size:12px; line-height:1.8; }
+
+        /* Drinks Section */
+        .drinks-section {
+            padding: 110px 56px 120px;
+            background:
+                radial-gradient(circle at 14% 30%, rgba(239,173,185,.20), transparent 18%),
+                linear-gradient(135deg, #fdf8f4, #fff 62%, #fbf1f3);
+            border-top: 1px solid rgba(159,63,91,.07);
+            border-bottom: 1px solid rgba(159,63,91,.07);
+        }
+        .drinks-section .section-header { text-align: center; }
+        .drinks-grid { margin-top: 38px; }
+        .drink-card { background: rgba(255,255,255,.72); }
+        .drinks-grid .card-image-wrap { height: 340px; border-radius: 8px 8px 54px 8px; }
+
+        /* Snacks Section */
+        .snacks-section {
+            padding: 110px 56px 120px;
+            background:
+                radial-gradient(circle at 84% 28%, rgba(239,173,185,.16), transparent 19%),
+                linear-gradient(135deg, #fffaf3, #fff 62%, #fdf6ed);
+            border-top: 1px solid rgba(159,63,91,.07);
+        }
+        .snacks-section .section-header { text-align: center; }
+        .snacks-note { margin: 12px 0 0; color: #806d74; font-size: 13px; }
+        .snacks-grid { margin-top: 38px; }
+        .snack-card { background: rgba(255,255,255,.78); }
+        .snacks-grid .card-image-wrap { height: 340px; border-radius: 8px 8px 54px 8px; }
+
+        .craft {
+            padding:90px 56px;
+            background:
+                radial-gradient(circle at 78% 20%, rgba(239,173,185,.23), transparent 18%),
+                #fff8f9;
+        }
+        .craft-container {
+            max-width:1320px; margin:auto;
+            display:grid; grid-template-columns:1fr 1fr; align-items:center; gap: 40px;
+        }
+        .craft-image { height:520px; border-radius:18px 120px 18px 18px; overflow:hidden; box-shadow: 0 30px 70px rgba(113,65,80,.10); }
+        .craft-image img { height:100%; object-fit:cover; width: 100%; }
+        .craft-content { padding:30px 4% 30px 6%; }
+        .craft-content h2 {
+            margin:16px 0 24px;
+            color:var(--ink); font-family:"Bodoni Moda", "Noto Serif Thai",serif;
+            font-size:64px; font-weight:400; line-height:1.1; letter-spacing: -.045em;
+        }
+        .craft-content > p { color:#756269; font-size:13px; line-height:2; }
+        .craft-stats { margin-top:42px; display:flex; gap:60px; }
+        .stat { display:flex; flex-direction:column; }
+        .stat-num { color:var(--pink-deep); font-family:"Bodoni Moda",serif; font-size:32px; font-weight: 500; }
+        .stat-label { margin-top:5px; color:#977f86; font-size:10px; }
+
+        .footer {
+            padding:74px 56px 28px;
+            background:#24191c; color:#fff7f8;
+        }
+        .footer-content { max-width:1320px; margin:auto; }
+        .footer-logo {
+            margin:0 0 12px; font-family:"Bodoni Moda",serif;
+            font-size:28px; font-weight:500; letter-spacing:.04em;
+        }
+        .footer-content > p { margin:0; color:#d0b9bf; font-size:12px; }
+        .footer-bottom {
+            margin-top:58px; padding-top:20px;
+            border-top:1px solid rgba(255,255,255,.09);
+            color:#a98f96; font-size:10px;
+        }
+
+        .cart-overlay, .admin-overlay {
+            position:fixed; inset:0; z-index:100;
+            background:rgba(55,35,42,.28);
+            opacity:0; visibility:hidden; backdrop-filter:blur(5px);
+            transition:.35s;
+        }
+        .cart-overlay.active, .admin-overlay.active { opacity:1; visibility:visible; }
+        
+        .cart-drawer {
+            position:fixed; z-index:101; top:0; right:0;
+            width:min(430px,92vw); height:100%;
+            display:flex; flex-direction:column;
+            background:rgba(255,253,253,.96); backdrop-filter:blur(24px);
+            transform:translateX(100%);
+            box-shadow: -24px 0 70px rgba(63,35,44,.12);
+            transition:transform .45s cubic-bezier(.16,.75,.25,1);
+        }
+        .cart-drawer.active { transform:translateX(0); }
+        .cart-header, .cart-footer { padding:26px 28px; }
+        .cart-header {
+            display:flex; align-items:center; justify-content:space-between;
+            border-bottom:1px solid var(--line);
+        }
+        .cart-header h3 { margin:0; font-family:"Bodoni Moda",serif; font-size:24px; font-weight: 500; }
+        .close-cart { width:36px; height:36px; border:1px solid var(--line); border-radius:50%; background:white; }
+        .cart-items { flex:1; overflow:auto; padding:20px 28px; }
+        .empty-msg { color:#9c8990; font-size:13px; text-align: center; margin-top: 40px; }
+        .cart-item {
+            display:flex; align-items:center; justify-content:space-between;
+            padding:16px 0; border-bottom:1px solid var(--line);
+        }
+        .cart-item-title { font-family:"Bodoni Moda",serif; font-size:17px; }
+        .cart-item-price { margin-top:4px; color:var(--pink-deep); font-size:12px; }
+        .remove-item { border:0; border-bottom:1px solid var(--ink); background:none; font-size:11px; cursor: pointer; color: #d9534f; }
+        .cart-footer { border-top:1px solid var(--line); }
+        .cart-total { display:flex; justify-content:space-between; margin-bottom:18px; font-size:14px; font-weight: 600; }
+        .btn-checkout {
+            width:100%; height:52px; border:0; border-radius:8px;
+            background:linear-gradient(135deg,var(--pink-deep),#e294a5); color:white; font-weight: 600; cursor: pointer;
+        }
+        
+        .toast {
+            position:fixed; z-index:1200; left:50%; bottom:28px;
+            padding:14px 20px; border:1px solid rgba(255,255,255,.12); border-radius:12px;
+            background:#2a1a20; color:white; font-size:12px;
+            opacity:0; transform:translate(-50%,20px); transition:.3s; pointer-events:none;
+        }
+        .toast.show { opacity:1; transform:translate(-50%,0); }
+
+        .admin-panel {
+            position:fixed; z-index:101; top:0; right:0;
+            width:min(520px,94vw); height:100%;
+            background:rgba(255,253,253,.96); backdrop-filter:blur(24px);
+            transform:translateX(100%);
+            box-shadow: -24px 0 70px rgba(63,35,44,.12);
+            transition:transform .5s cubic-bezier(.16,.75,.25,1);
+            overflow-y:auto;
+        }
+        .admin-panel.active { transform:translateX(0); }
+        .admin-login {
+            min-height:100%; display:flex; flex-direction:column;
+            align-items:center; justify-content:center; padding:50px;
+            text-align:center;
+        }
+        .admin-login.hidden { display:none; }
+        .admin-login-mark {
+            width:82px; height:82px; display:grid; place-items:center;
+            margin-bottom:24px; border:1px solid #efcad2; border-radius:50%;
+            color:var(--pink-deep); background:white;
+            font-family:"Bodoni Moda",serif; font-size:38px;
+            box-shadow:0 18px 50px rgba(202,113,136,.12);
+        }
+        .admin-eyebrow { margin:0; color:var(--pink-deep); font-size:10px; letter-spacing:.16em; font-weight: 600; }
+        .admin-login h2, .admin-header h2 { margin:8px 0 0; font-family:"Bodoni Moda",serif; font-size:38px; font-weight: 500; }
+        .admin-login-copy { margin:8px 0 30px; color:var(--muted); font-size:12px; }
+        .admin-login form { width:min(340px,100%); text-align:left; }
+        .admin-login label { display:block; margin-bottom:8px; font-size:11px; font-weight: 600; }
+        .password-wrap { display:flex; border:1px solid var(--line); border-radius:8px; background:white; }
+        .password-wrap input {
+            width:100%; height:48px; border:0; outline:0; padding:0 14px; background:transparent;
+        }
+        .password-wrap button { border:0; background:transparent; color:var(--pink-deep); font-size:10px; padding:0 12px; cursor: pointer; }
+        .login-error { display:none; margin:8px 0 0; color:#bb3f61; font-size:11px; }
+        .login-error.visible { display:block; }
+        .admin-login-button, .save-product {
+            width:100%; height:50px; margin-top:14px; border:0; border-radius:8px;
+            background:linear-gradient(135deg,var(--pink-deep),#e29aaa); color:white; font-weight: 600; cursor: pointer;
+        }
+        .admin-dashboard { display:none; min-height:100%; padding:28px; }
+        .admin-dashboard.visible { display:block; }
+        .admin-header {
+            display:flex; align-items:flex-start; justify-content:space-between;
+            margin-bottom:22px;
+        }
+        .admin-close {
+            width:40px; height:40px; border:1px solid var(--line); border-radius:50%;
+            background:white; cursor: pointer;
+        }
+        .admin-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+        .admin-stats article {
+            min-height:92px; padding:16px 12px; border:1px solid var(--line); border-radius:12px;
+            background:white; text-align: center;
+        }
+        .admin-stats span { display:block; min-height:32px; color:var(--muted); font-size:9px; line-height:1.5; }
+        .admin-stats strong { color:var(--pink-deep); font-family:"Bodoni Moda",serif; font-size:21px; }
+        .admin-toolbar {
+            display:flex; align-items:end; justify-content:space-between;
+            margin:28px 0 12px;
+        }
+        .admin-toolbar h3 { margin:4px 0 0; font-family:"Bodoni Moda",serif; font-size:24px; font-weight: 500; }
+        .add-product { height:38px; border:0; border-radius:999px; padding:0 14px; background:var(--pink-soft); color:var(--pink-deep); font-size:11px; font-weight: 600; cursor: pointer; }
+        .admin-products { display:flex; flex-direction:column; gap:8px; max-height: 260px; overflow-y: auto; }
+        .admin-product {
+            display:grid; grid-template-columns:52px 1fr auto; gap:10px; align-items:center;
+            padding:8px; border:1px solid var(--line); border-radius:10px; background:white;
+        }
+        .admin-product img { width:52px; height:52px; border-radius:8px; object-fit:cover; }
+        .admin-product-name { font-family:"Bodoni Moda",serif; font-size:15px; }
+        .admin-product-price { color:var(--pink-deep); font-size:10px; }
+        .admin-product-actions { display:flex; gap:4px; }
+        .admin-product-actions button {
+            height:32px; border:0; border-radius:7px; background:var(--pink-soft);
+            color:var(--pink-deep); font-size:9px; padding: 0 8px; cursor: pointer;
+        }
+        .product-editor {
+            display:none; margin-top:16px; padding:16px;
+            border:1px solid #edccd3; border-radius:12px; background:white;
+        }
+        .product-editor.visible { display:block; }
+        .editor-heading { display:flex; justify-content:space-between; align-items:center; }
+        .editor-heading h3 { margin:0; font-family:"Bodoni Moda",serif; }
+        .editor-heading button { border:0; background:none; color:var(--muted); font-size:10px; cursor: pointer; }
+        .editor-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+        .editor-grid label { color:var(--muted); font-size:9px; display: flex; flex-direction: column; }
+        .editor-grid input, .editor-grid textarea, .editor-grid select {
+            width:100%; margin-top:6px; border:1px solid var(--line); border-radius:7px;
+            outline:0; padding:10px; background:#fffdfd; color:var(--ink); font-size:11px;
+        }
+        .full-field { grid-column:1/-1; }
+        .image-field-help {
+            display: block; margin-top: 7px; color: #9a838b; font-size: 9px; line-height: 1.6;
+        }
+        .save-product { height:44px; margin-top:12px; }
+        .admin-logout {
+            display:block; margin:24px auto 0; border:0; border-bottom:1px solid #c99ca7;
+            background:none; color:var(--muted); font-size:10px; cursor: pointer;
+        }
+
+        .scroll-reveal {
+            filter: blur(5px);
+            transform: translateY(34px) scale(.985);
+            transition: opacity .9s ease, transform .9s cubic-bezier(.16,.75,.25,1), filter .9s ease;
+        }
+        .scroll-reveal.is-visible {
+            filter: blur(0);
+            transform: translateY(0) scale(1);
+        }
+
+        @media (max-width:900px) {
+            .cursor-dot,.cursor-outline { display:none; }
+            .navbar { top: 10px; width: calc(100% - 20px); left: 10px; }
+            .nav-container { height: 60px; padding: 0 10px 0 18px; grid-template-columns: 1fr auto; }
+            .nav-links { display:none; }
+            .admin-trigger { width:38px; padding:0; justify-content:center; font-size:0; }
+            .hero { min-height:auto; }
+            .hero-container { min-height:auto; padding:70px 20px 0; grid-template-columns:1fr; }
+            .hero-text { padding:52px 0 42px; }
+            .title { font-size:48px; }
+            .hero-visual { height:480px; padding: 0; }
+            .image-frame { border-radius: 170px 170px 12px 12px; box-shadow: 0 22px 60px rgba(132,72,91,.12); }
+            .collection { padding-top: 80px; }
+            .section-header { text-align: center; }
+            .section-title { font-size: 46px; }
+            .cake-grid { grid-template-columns:1fr; gap:32px; }
+            .card-image-wrap { height:380px; border-radius:12px 12px 70px 12px; }
+            .quick-add { opacity:1; transform:none; }
+            .craft { padding:60px 20px; }
+            .craft-container { grid-template-columns:1fr; }
+            .craft-image { height:380px; border-radius:12px 90px 12px 12px; }
+            .craft-content { padding:30px 0 20px; }
+            .craft-content h2 { font-size:48px; }
+            .footer { padding:60px 20px 24px; }
+            .drinks-section, .snacks-section { padding: 80px 20px; }
+        }
+        @media (max-width:480px) {
+            .brand-logo { font-size:21px; }
+            .title { font-size:38px; }
+            .hero-visual { height:360px; }
+            .floating-badge { width:105px; height:105px; }
+            .section-title { font-size:38px; }
+            .craft-content h2 { font-size:40px; }
+            .admin-panel { width:100vw; }
+            .admin-dashboard { padding:20px 16px; }
+            .editor-grid { grid-template-columns:1fr; }
+            .full-field { grid-column:auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-progress" aria-hidden="true"></div>
+    <canvas class="ambient-canvas" id="ambient-canvas" aria-hidden="true"></canvas>
+
+    <!-- Preloader -->
+    <div class="preloader">
+        <div class="preloader-content">
+            <span class="preloader-logo">ป่านขายขนมเค้ก</span>
+            <div class="preloader-line"></div>
+        </div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#home" class="brand-logo">ป่านขายขนมเค้ก</a>
+            <nav class="nav-links" id="nav-links" aria-label="เมนูหลัก">
+                <a href="#home" class="active">Home</a>
+                <a href="#collection">Signature</a>
+                <a href="#drinks">Drinks</a>
+                <a href="#snacks">Snacks</a>
+                <a href="#contact">Contact</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="admin-trigger" id="open-admin" aria-label="เปิดระบบแอดมิน">
+                    <span class="admin-dot" aria-hidden="true"></span>
+                    <span>Admin</span>
+                </button>
+                <button class="cart-btn" id="open-cart">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="cart-count" id="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-orb hero-orb-one"></div>
+        <div class="hero-orb hero-orb-two"></div>
+        <div class="hero-container">
+            <div class="hero-text">
+                <p class="subtitle">BANGKOK ARTISAN PATISSERIE</p>
+                <h1 class="title">
+                    <span class="line-wrap"><span class="reveal-line">เค้กสำหรับ</span></span>
+                    <span class="line-wrap"><span class="reveal-line italic-en">ทุกช่วงเวลาพิเศษ</span></span>
+                </h1>
+                <p class="description reveal-fade">
+                    “เพราะทุกช่วงเวลาของคุณ...สมควรมีความหวาน” รังสรรค์ด้วยความพิถีพิถันจากวัตถุดิบชั้นเลิศ สดใหม่ทุกวันเพื่อคุณ
+                </p>
+                <div class="hero-actions reveal-fade">
+                    <a href="#collection" class="btn-primary">
+                        <span>สั่งจองเค้กเลย</span>
+                    </a>
+                    <a href="#collection" class="hero-more">
+                        <span class="hero-play" aria-hidden="true">▶</span>
+                        <span>ดูเมนูเพิ่มเติม</span>
+                    </a>
+                </div>
+                <div class="hero-notes reveal-fade">
+                    <span><strong>100%</strong><small>วัตถุดิบพรีเมียม</small></span>
+                    <span><strong>Daily</strong><small>อบสดใหม่ทุกวัน</small></span>
+                    <span><strong>Custom</strong><small>รับทำเค้กวันเกิด</small></span>
+                </div>
+            </div>
+            
+            <div class="hero-visual reveal-fade">
+                <div class="image-frame">
+                    <img src="images/petite-celebration.png" alt="Petite Celebration Cake" fetchpriority="high">
+                    <span class="frame-index">PAAN · 01</span>
+                    <div class="floating-badge">
+                        <span>Fresh</span>
+                        <small>made with love</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee Bar -->
+    <div class="motion-marquee" aria-label="บริการของร้าน">
+        <div class="marquee-track">
+            <span>BAKED FRESH DAILY</span><i></i>
+            <span>MADE BY HAND</span><i></i>
+            <span>PREMIUM INGREDIENTS</span><i></i>
+            <span>FESTIVE COLLECTION</span><i></i>
+            <span>BAKED FRESH DAILY</span><i></i>
+            <span>MADE BY HAND</span><i></i>
+        </div>
+    </div>
+
+    <!-- Signature Collection Section -->
+    <section id="collection" class="collection">
+        <div class="section-header">
+            <span class="section-tag">CURATED SELECTION</span>
+            <h2 class="section-title">Signature Cakes</h2>
+        </div>
+
+        <div class="menu-filters" aria-label="ตัวกรองเมนู">
+            <button class="menu-filter active" type="button" data-filter="All">ทั้งหมด</button>
+            <button class="menu-filter" type="button" data-filter="Cake">เค้ก</button>
+            <button class="menu-filter" type="button" data-filter="Chocolate">ช็อกโกแลต</button>
+            <button class="menu-filter" type="button" data-filter="Fruit">ผลไม้</button>
+            <button class="menu-filter" type="button" data-filter="Tea">ชาญี่ปุ่น</button>
+            <button class="menu-filter" type="button" data-filter="Mini">มินิเดอเซิร์ต</button>
+        </div>
+
+        <div class="cake-grid" id="cake-grid"></div>
+    </section>
+
+    <!-- Drinks Section -->
+    <section id="drinks" class="drinks-section">
+        <div class="section-header">
+            <span class="section-tag">ARTISAN BEVERAGES</span>
+            <h2 class="section-title">Patisserie Drinks</h2>
+        </div>
+        <div class="cake-grid drinks-grid" id="drinks-grid"></div>
+    </section>
+
+    <!-- Snacks Section -->
+    <section id="snacks" class="snacks-section">
+        <div class="section-header">
+            <span class="section-tag">AFFORDABLE BITES</span>
+            <h2 class="section-title">ของกินเล่น &amp; สุขใจราคาเบาๆ</h2>
+            <p class="snacks-note">อร่อยเพลิน เริ่มต้นเพียง ฿20</p>
+        </div>
+        <div class="cake-grid snacks-grid" id="snacks-grid"></div>
+    </section>
+
+    <!-- Craft Section -->
+    <section class="craft">
+        <div class="craft-container">
+            <div class="craft-image scroll-reveal">
+                <img src="images/lor-salted-caramel.png" alt="บรรยากาศการทำขนม" loading="lazy">
+            </div>
+            <div class="craft-content scroll-reveal">
+                <span class="section-tag">OUR PHILOSOPHY</span>
+                <h2>ความหวานที่ใส่ใจในทุกรายละเอียด</h2>
+                <p>
+                    ที่ "ป่านขายขนมเค้ก" เราเชื่อว่าเค้กที่ดีไม่ใช่แค่เรื่องรสชาติ แต่คือความรู้สึกอบอุ่นในทุกคำที่ได้ลิ้มลอง 
+                    เราคัดสรรเนยสดแท้จากฝรั่งเศส แป้งนำเข้า และผลไม้สดตามฤดูกาล ปราศจากสารกันบูด เพื่อให้ทุกชิ้นงานเป็นดั่งงานศิลปะที่พร้อมมอบรอยยิ้มให้กับคุณและคนสำคัญ
+                </p>
+                <div class="craft-stats">
+                    <div class="stat">
+                        <span class="stat-num">100%</span>
+                        <span class="stat-label">โฮมเมดแท้</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-num">15+</span>
+                        <span class="stat-label">เมนูซิกเนเจอร์</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-num">Daily</span>
+                        <span class="stat-label">อบใหม่จากเตา</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="footer">
+        <div class="footer-content">
+            <h2 class="footer-logo">ป่านขายขนมเค้ก</h2>
+            <p>Sukhumvit 49, Bangkok • เปิดบริการทุกวัน 10:00 – 19:00 น. • โทร: 089-123-4567</p>
+            <div class="footer-bottom">
+                <span>© 2026 ป่านขายขนมเค้ก. สงวนลิขสิทธิ์ทุกประการ</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Drawer -->
+    <div class="cart-overlay" id="cart-overlay"></div>
+    <aside class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3>Your Selection</h3>
+            <button class="close-cart" id="close-cart" aria-label="ปิดตะกร้า">✕</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <p class="empty-msg">ยังไม่มีรายการขนมในตะกร้า</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>ยอดรวมทั้งหมด</span>
+                <span id="cart-total-price">฿0</span>
+            </div>
+            <button class="btn-checkout" id="checkout-btn">ดำเนินการสั่งซื้อ</button>
+        </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">เพิ่มลงในตะกร้าเรียบร้อยแล้ว</div>
+
+    <!-- Admin Panel -->
+    <div class="admin-overlay" id="admin-overlay"></div>
+    <section class="admin-panel" id="admin-panel" aria-label="ระบบผู้ดูแล">
+        <div class="admin-login" id="admin-login">
+            <div class="admin-login-mark">A</div>
+            <p class="admin-eyebrow">ATELIER MANAGEMENT</p>
+            <h2>เข้าสู่ระบบแอดมิน</h2>
+            <p class="admin-login-copy">จัดการเมนูและข้อมูลร้านของคุณ</p>
+            <form id="admin-login-form">
+                <label for="admin-password">รหัสผ่าน</label>
+                <div class="password-wrap">
+                    <input id="admin-password" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน (1234)" required>
+                    <button type="button" id="toggle-password">แสดง</button>
+                </div>
+                <p class="login-error" id="login-error">รหัสผ่านไม่ถูกต้อง</p>
+                <button class="admin-login-button" type="submit">เข้าสู่ระบบ</button>
+            </form>
+        </div>
+
+        <div class="admin-dashboard" id="admin-dashboard">
+            <header class="admin-header">
+                <div>
+                    <p class="admin-eyebrow">ป่านขายขนมเค้ก</p>
+                    <h2>แดชบอร์ดจัดการเมนู</h2>
+                </div>
+                <button class="admin-close" id="close-admin" aria-label="ปิดระบบแอดมิน">✕</button>
+            </header>
+
+            <div class="admin-stats">
+                <article>
+                    <span>สินค้าทั้งหมด</span>
+                    <strong id="admin-product-count">0</strong>
+                </article>
+                <article>
+                    <span>สินค้าในตะกร้า</span>
+                    <strong id="admin-cart-count">0</strong>
+                </article>
+                <article>
+                    <span>มูลค่ารวมตะกร้า</span>
+                    <strong id="admin-cart-total">฿0</strong>
+                </article>
+            </div>
+
+            <div class="admin-toolbar">
+                <div>
+                    <p class="admin-eyebrow">CATALOG</p>
+                    <h3>รายการสินค้า</h3>
+                </div>
+                <button class="add-product" id="add-product">+ เพิ่มสินค้า</button>
+            </div>
+            
+            <div class="admin-products" id="admin-products"></div>
+
+            <form class="product-editor" id="product-editor">
+                <input type="hidden" id="edit-index" value="-1">
+                <div class="editor-heading">
+                    <h3 id="editor-title">เพิ่มสินค้าใหม่</h3>
+                    <button type="button" id="cancel-edit">ยกเลิก</button>
+                </div>
+                <div class="editor-grid">
+                    <label>ชื่อสินค้า
+                        <input id="product-name" required placeholder="ชื่อเค้ก / เครื่องดื่ม">
+                    </label>
+                    <label>ราคา (บาท)
+                        <input id="product-price" type="number" min="0" required placeholder="1450">
+                    </label>
+                    <label class="full-field">หมวดเมนู
+                        <select id="product-category">
+                            <option value="Cake">เค้ก (Cake)</option>
+                            <option value="Chocolate">ช็อกโกแลต (Chocolate)</option>
+                            <option value="Fruit">ผลไม้ (Fruit)</option>
+                            <option value="Tea">ชาญี่ปุ่น (Tea)</option>
+                            <option value="Mini">มินิเดอเซิร์ต (Mini)</option>
+                            <option value="Drink">เครื่องดื่ม (Drink)</option>
+                            <option value="Snack">ของกินเล่น (Snack)</option>
+                        </select>
+                    </label>
+                    <label class="full-field">รายละเอียด
+                        <textarea id="product-description" rows="2" required placeholder="รายละเอียดสินค้า"></textarea>
+                    </label>
+                    <label class="full-field">รูปภาพ
+                        <input id="product-image" type="text" required placeholder="images/ชื่อไฟล์.png หรือ URL รูปภาพ">
+                        <span class="image-field-help">วางไฟล์รูปไว้ในโฟลเดอร์ images แล้วกรอกพาธ เช่น images/petite-celebration.png หรือกรอกลิงก์รูปออนไลน์</span>
+                    </label>
+                </div>
+                <button class="save-product" type="submit">บันทึกสินค้า</button>
+            </form>
+
+            <button class="admin-logout" id="admin-logout">ออกจากระบบแอดมิน</button>
+        </div>
+    </section>
+
+    <!-- JavaScript โค้ดรวมทั้งหมด -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Preloader & Reveal Animations
+            const preloader = document.querySelector('.preloader');
+            const revealLines = document.querySelectorAll('.reveal-line');
+
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    preloader.classList.add('hide');
+                    setTimeout(() => {
+                        revealLines.forEach((line, index) => {
+                            setTimeout(() => line.classList.add('active'), index * 180);
+                        });
+                        document.querySelectorAll('.reveal-fade').forEach((element) => element.classList.add('active'));
+                    }, 350);
+                }, 850);
+            });
+
+            // Ambient Mouse Effect & Canvas Particles
+            const ambientCanvas = document.getElementById('ambient-canvas');
+            const context = ambientCanvas.getContext('2d');
+            let particles = [];
+
+            function resizeCanvas() {
+                const ratio = Math.min(window.devicePixelRatio || 1, 2);
+                ambientCanvas.width = window.innerWidth * ratio;
+                ambientCanvas.height = window.innerHeight * ratio;
+                ambientCanvas.style.width = `${window.innerWidth}px`;
+                ambientCanvas.style.height = `${window.innerHeight}px`;
+                context.setTransform(ratio, 0, 0, ratio, 0, 0);
+                particles = Array.from({ length: window.innerWidth < 700 ? 10 : 22 }, () => ({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    radius: Math.random() * 2 + .8,
+                    speed: Math.random() * .12 + .04,
+                    drift: (Math.random() - .5) * .08,
+                    alpha: Math.random() * .22 + .06
+                }));
+            }
+
+            function drawParticles() {
+                context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                particles.forEach((particle) => {
+                    particle.y -= particle.speed;
+                    particle.x += particle.drift;
+                    if (particle.y < -10) {
+                        particle.y = window.innerHeight + 10;
+                        particle.x = Math.random() * window.innerWidth;
+                    }
+                    context.beginPath();
+                    context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                    context.fillStyle = `rgba(159, 63, 91, ${particle.alpha})`;
+                    context.fill();
+                });
+                requestAnimationFrame(drawParticles);
+            }
+
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                resizeCanvas();
+                window.addEventListener('resize', resizeCanvas);
+                drawParticles();
+            }
+
+            // Scroll Progress Bar
+            const progressBar = document.querySelector('.page-progress');
+            window.addEventListener('scroll', () => {
+                const height = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = height > 0 ? window.scrollY / height : 0;
+                progressBar.style.transform = `scaleX(${progress})_`; // fixed syntax below
+                progressBar.style.transform = `scaleX(${progress})`;
+            }, { passive: true });
+
+            // Mouse Position Variable for CSS Glow
+            window.addEventListener('mousemove', (event) => {
+                document.documentElement.style.setProperty('--mx', `${event.clientX}px`);
+                document.documentElement.style.setProperty('--my', `${event.clientY}px`);
+            });
+
+            // Scroll Reveal Observer
+            const revealTargets = document.querySelectorAll('.scroll-reveal');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            revealTargets.forEach((target) => revealObserver.observe(target));
+
+            // Default Products Catalog
+            const defaultProducts = [
+                { name: 'Noir et Fraise', price: 1450, description: 'สปันจ์วานิลลามาดากัสการ์ สลับชั้นครีมสดฮอกไกโดและสตรอว์เบอร์รีออร์แกนิก', image: 'images/noir-et-fraise.png', category: 'Fruit' },
+                { name: 'L’Or Salted Caramel', price: 1690, description: 'มูสช็อกโกแลต 70% สอดไส้ซอลท์เท็ดคาราเมลโฮมเมด ตกแต่งทองคำเปลวบริสุทธิ์', image: 'images/lor-salted-caramel.png', category: 'Chocolate' },
+                { name: 'Uji Matcha Opera', price: 1550, description: 'เค้กโอเปร่า 7 เลเยอร์ ผสานมัทฉะเกรดพิธีการจากเมืองอุจิและอัลมอนด์อบกรอบ', image: 'images/uji-matcha-opera.png', category: 'Tea' },
+                { name: 'Vanilla Fleur', price: 1380, description: 'เค้กวานิลลาบัวหิมะ ซอสคัสตาร์ดและครีมสดเนื้อเนียนละเอียด', image: 'images/vanilla-fleur.png', category: 'Cake' },
+                { name: 'Pistachio Rose', price: 1590, description: 'มูสพิสทาชิโอ โรสคอมพอตและเกล็ดอัลมอนด์อบกรอบ', image: 'images/pistachio-rose.png', category: 'Cake' },
+                { name: 'Berry Pavlova', price: 1290, description: 'เมอริงค์กรอบนุ่ม ราดครีมวานิลลาและเบอร์รีผลไม้สด', image: 'images/berry-pavlova.png', category: 'Fruit' },
+                { name: 'Midnight Chocolate', price: 1750, description: 'ช็อกโกแลตดาร์ก 72% เจลาโตโกโก้และไอซิ่งเนียนประกาย', image: 'images/midnight-chocolate.png', category: 'Chocolate' },
+                { name: 'Hojicha Cloud', price: 1490, description: 'โฮจิฉะโรสต์อบอุ่น เสิร์ฟกับครีมชีสไลท์และแบล็กซีซาม', image: 'images/hojicha-cloud.png', category: 'Tea' },
+                { name: 'Petite Celebration', price: 890, description: 'ชุดมินิเค้ก 6 ชิ้น ผสมรสสำหรับรับแขกและของขวัญเล็กๆ', image: 'images/petite-celebration.png', category: 'Mini' },
+                { name: 'Roseberry Fizz', price: 290, description: 'สปาร์คลิงกุหลาบผลเบอร์รี่ โรยด้วยน้ำเชื่อมไวท์ช็อกโกแลต', image: 'images/roseberry-fizz.png', category: 'Drink' },
+                { name: 'Uji Matcha Latte', price: 260, description: 'มัทฉะอุจิเข้มข้น ผสมนมสดและโฟมมัทฉะละมุน', image: 'images/uji-matcha-latte.png', category: 'Drink' },
+                { name: 'Peach Oolong', price: 220, description: 'ชาหอมอูหลงกลิ่นพีชและน้ำผึ้งดอกไม้อ่อน', image: 'images/peach-oolong.png', category: 'Drink' },
+                { name: 'Cocoa Noir', price: 280, description: 'โกโก้ 70% เข้มละมุน ตกแต่งด้วยมาร์ชเมลโลว์', image: 'images/cocoa-noir.png', category: 'Drink' },
+                { name: 'Citrus Garden', price: 240, description: 'เลมอนเคลือบเกล็ดน้ำตาล มะนาวโซดาและใบสะระแหน่', image: 'images/citrus-garden.png', category: 'Drink' },
+                { name: 'คุกกี้ช็อกโกแลตชิป', price: 25, description: 'คุกกี้อบหอมกรอบนอกนุ่มใน ใส่ช็อกโกแลตชิปเต็มคำ', image: 'images/snack-cookie-chocolate-chip.png', category: 'Snack' },
+                { name: 'บราวนี่ชิ้นจิ๋ว', price: 30, description: 'บราวนี่ช็อกโกแลตเนื้อหนึบ ขนาดพอดีทานเล่น', image: 'images/snack-brownie-mini.png', category: 'Snack' },
+                { name: 'ครัวซองต์เนยชิ้นเล็ก', price: 35, description: 'ครัวซองต์เนยหอม อบกรอบนอกนุ่มใน', image: 'images/snack-butter-croissant.png', category: 'Snack' },
+                { name: 'ขนมปังกระเทียม', price: 20, description: 'ขนมปังกรอบทาเนยกระเทียมหอม ๆ เคี้ยวเพลิน', image: 'images/snack-garlic-bread-photo.png', category: 'Snack' },
+                { name: 'ป๊อปคอร์นคาราเมล', price: 20, description: 'ป๊อปคอร์นเคลือบคาราเมล หวานกรอบพอดีคำ', image: 'images/snack-caramel-popcorn.png', category: 'Snack' },
+                { name: 'มัฟฟินกล้วยหอม', price: 25, description: 'มัฟฟินกล้วยหอมอบสด เนื้อนุ่มหอมละมุน', image: 'images/snack-banana-muffin-photo.png', category: 'Snack' },
+                { name: 'แซนด์วิชแฮมชีส', price: 30, description: 'ขนมปังปิ้งไส้แฮมชีส อิ่มง่ายในราคาสบายกระเป๋า', image: 'images/snack-ham-cheese-photo.png', category: 'Snack' }
+            ];
+
+            let products = JSON.parse(localStorage.getItem('latelier-products') || JSON.stringify(defaultProducts));
+            let cart = [];
+            let activeCategory = 'All';
+
+            // Toast Function
+            const toastEl = document.getElementById('toast');
+            function showToast(message) {
+                toastEl.textContent = message;
+                toastEl.classList.add('show');
+                setTimeout(() => toastEl.classList.remove('show'), 2300);
+            }
+
+            // Render Functions
+            function renderProducts() {
+                const grid = document.getElementById('cake-grid');
+                grid.innerHTML = '';
+                
+                const filtered = products.filter(p => {
+                    const cat = p.category || 'Cake';
+                    if (cat === 'Drink' || cat === 'Snack') return false;
+                    if (activeCategory !== 'All' && cat !== activeCategory) return false;
+                    return true;
+                });
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = '<p class="empty-msg" style="grid-column: 1/-1;">ไม่พบรายการสินค้าในหมวดหมู่นี้</p>';
+                    return;
+                }
+
+                filtered.forEach((product) => {
+                    const card = document.createElement('article');
+                    card.className = 'cake-card';
+                    card.innerHTML = `
+                        <div class="card-image-wrap">
+                            <img src="${product.image}" alt="${product.name}" loading="lazy">
+                            <button class="quick-add" data-name="${product.name}" data-price="${product.price}">
+                                + เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                        <div class="card-info">
+                            <span class="card-category">${product.category || 'Cake'}</span>
+                            <div class="card-meta">
+                                <h3>${product.name}</h3>
+                                <span class="price">฿${Number(product.price).toLocaleString()}</span>
+                            </div>
+                            <p>${product.description}</p>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                bindQuickAdd(grid);
+            }
+
+            function renderDrinks() {
+                const grid = document.getElementById('drinks-grid');
+                grid.innerHTML = '';
+                products.filter(p => p.category === 'Drink').forEach(product => {
+                    const card = document.createElement('article');
+                    card.className = 'cake-card drink-card';
+                    card.innerHTML = `
+                        <div class="card-image-wrap">
+                            <img src="${product.image}" alt="${product.name}" loading="lazy">
+                            <button class="quick-add" data-name="${product.name}" data-price="${product.price}">
+                                + เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                        <div class="card-info">
+                            <span class="card-category">Drinks</span>
+                            <div class="card-meta">
+                                <h3>${product.name}</h3>
+                                <span class="price">฿${Number(product.price).toLocaleString()}</span>
+                            </div>
+                            <p>${product.description}</p>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                bindQuickAdd(grid);
+            }
+
+            function renderSnacks() {
+                const grid = document.getElementById('snacks-grid');
+                grid.innerHTML = '';
+                products.filter(p => p.category === 'Snack').forEach(product => {
+                    const card = document.createElement('article');
+                    card.className = 'cake-card snack-card';
+                    card.innerHTML = `
+                        <div class="card-image-wrap">
+                            <img src="${product.image}" alt="${product.name}" loading="lazy">
+                            <button class="quick-add" data-name="${product.name}" data-price="${product.price}">
+                                + เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                        <div class="card-info">
+                            <span class="card-category">ของกินเล่น</span>
+                            <div class="card-meta">
+                                <h3>${product.name}</h3>
+                                <span class="price">฿${Number(product.price).toLocaleString()}</span>
+                            </div>
+                            <p>${product.description}</p>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                bindQuickAdd(grid);
+            }
+
+            function bindQuickAdd(container) {
+                container.querySelectorAll('.quick-add').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const name = button.dataset.name;
+                        const price = Number(button.dataset.price);
+                        const existing = cart.find(item => item.name === name);
+                        if (existing) {
+                            existing.quantity++;
+                        } else {
+                            cart.push({ name, price, quantity: 1 });
+                        }
+                        updateCartUI();
+                        showToast(`เพิ่ม "${name}" ลงในตะกร้าแล้ว`);
+                    });
+                });
+            }
+
+            // Category Filter Buttons
+            document.querySelectorAll('.menu-filter').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('.menu-filter').forEach(item => item.classList.remove('active'));
+                    button.classList.add('active');
+                    activeCategory = button.dataset.filter;
+                    renderProducts();
+                });
+            });
+
+            // Cart Logic
+            const cartDrawer = document.getElementById('cart-drawer');
+            const cartOverlay = document.getElementById('cart-overlay');
+            const openCartBtn = document.getElementById('open-cart');
+            const closeCartBtn = document.getElementById('close-cart');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartCountEl = document.getElementById('cart-count');
+            const cartTotalEl = document.getElementById('cart-total-price');
+
+            function toggleCart(open) {
+                cartDrawer.classList.toggle('active', open);
+                cartOverlay.classList.toggle('active', open);
+            }
+
+            openCartBtn.addEventListener('click', () => toggleCart(true));
+            closeCartBtn.addEventListener('click', () => toggleCart(false));
+            cartOverlay.addEventListener('click', () => toggleCart(false));
+
+            function updateCartUI() {
+                const totalItemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+                cartCountEl.textContent = totalItemsCount;
+                document.getElementById('admin-cart-count').textContent = totalItemsCount;
+
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="empty-msg">ยังไม่มีรายการขนมในตะกร้า</p>';
+                    cartTotalEl.textContent = '฿0';
+                    document.getElementById('admin-cart-total').textContent = '฿0';
+                    return;
+                }
+
+                let total = 0;
+                cartItemsContainer.innerHTML = '';
+                cart.forEach((item, index) => {
+                    total += item.price * item.quantity;
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'cart-item';
+                    itemEl.innerHTML = `
+                        <div>
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">฿${item.price.toLocaleString()} x ${item.quantity}</div>
+                        </div>
+                        <button class="remove-item" data-index="${index}">ลบ</button>
+                    `;
+                    cartItemsContainer.appendChild(itemEl);
+                });
+                cartTotalEl.textContent = `฿${total.toLocaleString()}`;
+                document.getElementById('admin-cart-total').textContent = `฿${total.toLocaleString()}`;
+
+                cartItemsContainer.querySelectorAll('.remove-item').forEach(button => {
+                    button.addEventListener('click', () => {
+                        cart.splice(Number(button.dataset.index), 1);
+                        updateCartUI();
+                    });
+                });
+            }
+
+            document.getElementById('checkout-btn').addEventListener('click', () => {
+                if (cart.length === 0) {
+                    showToast('กรุณาเลือกขนมเค้กก่อนสั่งซื้อ');
+                    return;
+                }
+                alert('ขอบคุณสำหรับการสั่งซื้อ! ทีมงานกำลังเตรียมจัดส่งความอร่อยให้คุณ');
+                cart = [];
+                updateCartUI();
+                toggleCart(false);
+            });
+
+            // Admin Panel Logic
+            const openAdminBtn = document.getElementById('open-admin');
+            const adminPanel = document.getElementById('admin-panel');
+            const adminOverlay = document.getElementById('admin-overlay');
+            const closeAdminBtn = document.getElementById('close-admin');
+            const adminLoginForm = document.getElementById('admin-login-form');
+            const adminLoginDiv = document.getElementById('admin-login');
+            const adminDashboardDiv = document.getElementById('admin-dashboard');
+            const loginError = document.getElementById('login-error');
+            const adminLogout = document.getElementById('admin-logout');
+            const productEditor = document.getElementById('product-editor');
+            const addProductBtn = document.getElementById('add-product');
+            const cancelEditBtn = document.getElementById('cancel-edit');
+
+            openAdminBtn.addEventListener('click', () => {
+                adminPanel.classList.add('active');
+                adminOverlay.classList.add('active');
+            });
+
+            const closeAdminFunc = () => {
+                adminPanel.classList.remove('active');
+                adminOverlay.classList.remove('active');
+                productEditor.classList.remove('visible');
+            };
+
+            closeAdminBtn.addEventListener('click', closeAdminFunc);
+            adminOverlay.addEventListener('click', closeAdminFunc);
+
+            document.getElementById('toggle-password').addEventListener('click', () => {
+                const passInput = document.getElementById('admin-password');
+                passInput.type = passInput.type === 'password' ? 'text' : 'password';
+            });
+
+            adminLoginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const pass = document.getElementById('admin-password').value;
+                if (pass === '1234') {
+                    adminLoginDiv.classList.add('hidden');
+                    adminDashboardDiv.classList.add('visible');
+                    loginError.classList.remove('visible');
+                    renderAdminProducts();
+                } else {
+                    loginError.classList.add('visible');
+                }
+            });
+
+            adminLogout.addEventListener('click', () => {
+                adminLoginDiv.classList.remove('hidden');
+                adminDashboardDiv.classList.remove('visible');
+                document.getElementById('admin-password').value = '';
+                productEditor.classList.remove('visible');
+            });
+
+            addProductBtn.addEventListener('click', () => {
+                document.getElementById('edit-index').value = '-1';
+                document.getElementById('editor-title').textContent = 'เพิ่มสินค้าใหม่';
+                document.getElementById('product-name').value = '';
+                document.getElementById('product-price').value = '';
+                document.getElementById('product-category').value = 'Cake';
+                document.getElementById('product-description').value = '';
+                document.getElementById('product-image').value = '';
+                productEditor.classList.add('visible');
+            });
+
+            cancelEditBtn.addEventListener('click', () => {
+                productEditor.classList.remove('visible');
+            });
+
+            function renderAdminProducts() {
+                const container = document.getElementById('admin-products');
+                container.innerHTML = '';
+                document.getElementById('admin-product-count').textContent = products.length;
+
+                products.forEach((product, index) => {
+                    const item = document.createElement('article');
+                    item.className = 'admin-product';
+                    item.innerHTML = `
+                        <img src="${product.image}" alt="" loading="lazy">
+                        <div>
+                            <div class="admin-product-name">${product.name}</div>
+                            <div class="admin-product-price">฿${Number(product.price).toLocaleString()} (${product.category || 'Cake'})</div>
+                        </div>
+                        <div class="admin-product-actions">
+                            <button type="button" data-edit="${index}">แก้ไข</button>
+                            <button type="button" data-delete="${index}">ลบ</button>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+
+                container.querySelectorAll('[data-edit]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const idx = Number(button.dataset.edit);
+                        const prod = products[idx];
+                        document.getElementById('edit-index').value = idx;
+                        document.getElementById('editor-title').textContent = 'แก้ไขสินค้า';
+                        document.getElementById('product-name').value = prod.name;
+                        document.getElementById('product-price').value = prod.price;
+                        document.getElementById('product-category').value = prod.category || 'Cake';
+                        document.getElementById('product-description').value = prod.description;
+                        document.getElementById('product-image').value = prod.image;
+                        productEditor.classList.add('visible');
+                    });
+                });
+
+                container.querySelectorAll('[data-delete]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const idx = Number(button.dataset.delete);
+                        if (confirm(`คุณต้องการลบ "${products[idx].name}" ใช่หรือไม่?`)) {
+                            products.splice(idx, 1);
+                            localStorage.setItem('latelier-products', JSON.stringify(products));
+                            renderAdminProducts();
+                            renderProducts();
+                            renderDrinks();
+                            renderSnacks();
+                            showToast('ลบสินค้าเรียบร้อยแล้ว');
+                        }
+                    });
+                });
+            }
+
+            document.getElementById('product-editor').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const editIdx = Number(document.getElementById('edit-index').value);
+                const newProduct = {
+                    name: document.getElementById('product-name').value,
+                    price: Number(document.getElementById('product-price').value),
+                    category: document.getElementById('product-category').value,
+                    description: document.getElementById('product-description').value,
+                    image: document.getElementById('product-image').value
+                };
+
+                if (editIdx === -1) {
+                    products.push(newProduct);
+                    showToast('เพิ่มสินค้าใหม่เรียบร้อยแล้ว');
+                } else {
+                    products[editIdx] = newProduct;
+                    showToast('อัปเดตข้อมูลสินค้าเรียบร้อยแล้ว');
+                }
+
+                localStorage.setItem('latelier-products', JSON.stringify(products));
+                productEditor.classList.remove('visible');
+                renderAdminProducts();
+                renderProducts();
+                renderDrinks();
+                renderSnacks();
+            });
+
+            // Initial Render
+            renderProducts();
+            renderDrinks();
+            renderSnacks();
+        });
+    </script>
+</body>
+</html>
